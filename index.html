@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>School Election Voting</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Rastra Neeti Election 2025</h1>
+      <p>Please vote for <strong>one candidate per position</strong>.</p>
+    </header>
+
+    <form id="votingForm">
+      <section class="position">
+        <h2>1. Virasat </h2>
+        <div class="candidates">
+          <label><input type="radio" name="president" value="Alice Johnson" required> Alice Johnson</label>
+          <label><input type="radio" name="president" value="Bob Smith"> Bob Smith</label>
+          <label><input type="radio" name="president" value="Clara Lee"> Clara Lee</label>
+        </div>
+      </section>
+
+      <section class="position">
+        <h2>2. Nirmaya</h2>
+        <div class="candidates">
+          <label><input type="radio" name="vp" value="David Kim" required> David Kim</label>
+          <label><input type="radio" name="vp" value="Emma Brown"> Emma Brown</label>
+          <label><input type="radio" name="vp" value="Frank Wong"> Frank Wong</label>
+        </div>
+      </section>
+
+      <section class="position">
+        <h2>3. Sahitya</h2>
+        <div class="candidates">
+          <label><input type="radio" name="secretary" value="Grace Patel" required> Grace Patel</label>
+          <label><input type="radio" name="secretary" value="Henry Chen"> Henry Chen</label>
+        </div>
+      </section>
+
+      <!-- Position 4: Treasurer -->
+      <section class="position">
+        <h2>4. Neeti</h2>
+        <div class="candidates">
+          <label><input type="radio" name="treasurer" value="Ivy Garcia" required> Ivy Garcia</label>
+          <label><input type="radio" name="treasurer" value="Jack Liu"> Jack Liu</label>
+          <label><input type="radio" name="treasurer" value="Kara Singh"> Kara Singh</label>
+        </div>
+      </section>
+
+      <section class="position">
+        <h2>5. Eco Club</h2>
+        <div class="candidates">
+          <label><input type="radio" name="sports" value="Liam O'Connor" required> Liam O'Connor</label>
+          <label><input type="radio" name="sports" value="Mia Rahman"> Mia Rahman</label>
+        </div>
+      </section>
+
+      <section class="position">
+        <h2>6. Prahari</h2>
+        <div class="candidates">
+          <label><input type="radio" name="cultural" value="Nina Torres" required> Nina Torres</label>
+          <label><input type="radio" name="cultural" value="Omar Khan"> Omar Khan</label>
+          <label><input type="radio" name="cultural" value="Priya Desai"> Priya Desai</label>
+        </div>
+      </section>
+
+      <section class="position">
+        <h2>7. Inclusive</h2>
+        <div class="candidates">
+          <label><input type="radio" name="rep" value="Quinn Adams" required> Quinn Adams</label>
+          <label><input type="radio" name="rep" value="Ryan Park"> Ryan Park</label>
+        </div>
+      </section>
+
+      <button type="submit" id="submitBtn">Submit Vote</button>
+    </form>
+
+    <div id="thankYou" class="hidden">
+      <h2>Thank You!</h2>
+      <p>Your vote has been recorded. Next voter may proceed.</p>
+      <button onclick="resetForm()">Next Voter</button>
+    </div>
+
+    <footer>
+      <p><a href="admin.html" target="_blank">Admin: View Results</a></p>
+    </footer>
+  </div>
+
+  <script>
+    const form = document.getElementById('votingForm');
+    const thankYou = document.getElementById('thankYou');
+    const submitBtn = document.getElementById('submitBtn');
+
+    // Check if already voted
+    if (localStorage.getItem('hasVoted') === 'true') {
+      form.style.display = 'none';
+      thankYou.classList.remove('hidden');
+    }
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const votes = {
+        president: document.querySelector('input[name="president"]:checked')?.value,
+        vp: document.querySelector('input[name="vp"]:checked')?.value,
+        secretary: document.querySelector('input[name="secretary"]:checked')?.value,
+        treasurer: document.querySelector('input[name="treasurer"]:checked')?.value,
+        sports: document.querySelector('input[name="sports"]:checked')?.value,
+        cultural: document.querySelector('input[name="cultural"]:checked')?.value,
+        rep: document.querySelector('input[name="rep"]:checked')?.value
+      };
+
+      // Save vote
+      let allVotes = JSON.parse(localStorage.getItem('allVotes') || '[]');
+      allVotes.push(votes);
+      localStorage.setItem('allVotes', JSON.stringify(allVotes));
+      localStorage.setItem('hasVoted', 'true');
+
+      form.style.display = 'none';
+      thankYou.classList.remove('hidden');
+    });
+
+    function resetForm() {
+      localStorage.removeItem('hasVoted');
+      form.reset();
+      form.style.display = 'block';
+      thankYou.classList.add('hidden');
+      window.scrollTo(0, 0);
+    }
+  </script>
+</body>
+</html>

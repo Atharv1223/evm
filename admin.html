@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin - Election Results</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Live Election Results</h1>
+      <p><em>Refresh to see latest votes</em></p>
+      <button onclick="location.reload()">Refresh Results</button>
+      <button onclick="clearAll()" style="background: #d00; margin-left: 10px;">Clear All Votes</button>
+    </header>
+
+    <div id="results"></div>
+
+    <footer>
+      <p><a href="index.html">Back to Voting</a></p>
+    </footer>
+  </div>
+
+  <script>
+    function displayResults() {
+      const allVotes = JSON.parse(localStorage.getItem('allVotes') || '[]');
+      const resultsDiv = document.getElementById('results');
+      
+      if (allVotes.length === 0) {
+        resultsDiv.innerHTML = '<p>No votes yet.</p>';
+        return;
+      }
+
+      const tally = {};
+
+      // Initialize tally
+      const positions = ['president', 'vp', 'secretary', 'treasurer', 'sports', 'cultural', 'rep'];
+      const names = {
+        president: ['Alice Johnson', 'Bob Smith', 'Clara Lee'],
+        vp: ['David Kim', 'Emma Brown', 'Frank Wong'],
+        secretary: ['Grace Patel', 'Henry Chen'],
+        treasurer: ['Ivy Garcia', 'Jack Liu', 'Kara Singh'],
+        sports: ['Liam O\'Connor', 'Mia Rahman'],
+        cultural: ['Nina Torres', 'Omar Khan', 'Priya Desai'],
+        rep: ['Quinn Adams', 'Ryan Park']
+      };
+
+      positions.forEach(pos => {
+        tally[pos] = {};
+        names[pos].forEach(name => {
+          tally[pos][name] = 0;
+        });
+      });
+
+      // Count votes
+      allVotes.forEach(vote => {
+        positions.forEach(pos => {
+          if (vote[pos]) {
+            tally[pos][vote[pos]]++;
+          }
+        });
+      });
+
+      // Display
+      let html = `<h2>Total Votes: ${allVotes.length}</h2>`;
+      positions.forEach(pos => {
+        const posName = pos === 'vp' ? 'Vice President' :
+                        pos === 'rep' ? 'Class Representative' :
+                        pos.charAt(0).toUpperCase() + pos.slice(1).replace('sports', 'Sports Captain').replace('cultural', 'Cultural Secretary');
+        html += `<section class="result"><h3>${posName}</h3><ul>`;
+        Object.keys(tally[pos]).sort((a, b) => tally[pos][b] - tally[pos][a]).forEach(candidate => {
+          const votes = tally[pos][candidate];
+          const barWidth = allVotes.length > 0 ? (votes / allVotes.length) * 100 : 0;
+          html += `<li><strong>${candidate}</strong>: ${votes} vote(s)
+                   <div class="bar" style="width: ${barWidth}%; background: ${votes === Math.max(...Object.values(tally[pos])) ? '#28a745' : '#007bff'}"></div>
+                   </li>`;
+        });
+        html += `</ul></section>`;
+      });
+
+      resultsDiv.innerHTML = html;
+    }
+
+    function clearAll() {
+      if (confirm('Are you sure you want to delete ALL votes?')) {
+        localStorage.removeItem('allVotes');
+        localStorage.removeItem('hasVoted');
+        alert('All votes cleared!');
+        displayResults();
+      }
+    }
+
+    window.onload = displayResults;
+  </script>
+</body>
+</html>
